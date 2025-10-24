@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habilidades Comunicativas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .control-group {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        .control-group.leer { border-color: #4CAF50; }
+        .control-group.escuchar { border-color: #2196F3; }
+        .control-group.escribir { border-color: #FF9800; }
+        .control-group.hablar { border-color: #F44336; }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+        .value-display {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+        .total {
+            text-align: center;
+            font-size: 1.1em;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .presets {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗣️ Análisis de Habilidades Comunicativas</h1>
+        <p class="subtitle">Ajusta los controles para reflejar el tiempo que dedicas a cada actividad</p>
+        
+        <div class="presets">
+            <strong>Escenarios donde aplico Habilidades Comunicativas y su respectivo porcentaje</strong><br>
+            <button onclick="setPreset('Universidad')">Universidad</button>
+            <button onclick="setPreset('Hogar')">Hogar</button>
+            <button onclick="setPreset('Amistades')">Amistades</button>
+            <button onclick="setPreset('Proyectos')">Proyectos</button>
+        </div>
+
+        <div class="controls">
+            <div class="control-group leer">
+                <label>📖 Leer</label>
+                <input type="range" id="leer" min="0" max="100" value="25" oninput="updateChart()">
+                <div class="value-display" id="leer-value">25%</div>
+            </div>
+            
+            <div class="control-group escuchar">
+                <label>👂 Escuchar</label>
+                <input type="range" id="escuchar" min="0" max="100" value="25" oninput="updateChart()">
+                <div class="value-display" id="escuchar-value">25%</div>
+            </div>
+            
+            <div class="control-group escribir">
+                <label>✍️ Escribir</label>
+                <input type="range" id="escribir" min="0" max="100" value="25" oninput="updateChart()">
+                <div class="value-display" id="escribir-value">25%</div>
+            </div>
+            
+            <div class="control-group hablar">
+                <label>🗨️ Hablar</label>
+                <input type="range" id="hablar" min="0" max="100" value="25" oninput="updateChart()">
+                <div class="value-display" id="hablar-value">25%</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="myChart"></canvas>
+        </div>
+
+        <div class="total" id="total">
+            Total: 100%
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('myChart').getContext('2d');
+        let myChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Leer', 'Escuchar', 'Escribir', 'Hablar'],
+                datasets: [{
+                    data: [25, 25, 25, 25],
+                    backgroundColor: [
+                        '#4CAF50',
+                        '#2196F3',
+                        '#FF9800',
+                        '#F44336'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                size: 14
+                            },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        function updateChart() {
+            const leer = parseInt(document.getElementById('leer').value);
+            const escuchar = parseInt(document.getElementById('escuchar').value);
+            const escribir = parseInt(document.getElementById('escribir').value);
+            const hablar = parseInt(document.getElementById('hablar').value);
+            
+            document.getElementById('leer-value').textContent = leer + '%';
+            document.getElementById('escuchar-value').textContent = escuchar + '%';
+            document.getElementById('escribir-value').textContent = escribir + '%';
+            document.getElementById('hablar-value').textContent = hablar + '%';
+            
+            const total = leer + escuchar + escribir + hablar;
+            const totalDiv = document.getElementById('total');
+            totalDiv.textContent = 'Total: ' + total + '%';
+            
+            if (total === 100) {
+                totalDiv.className = 'total success';
+                totalDiv.textContent = '✓ Total: ' + total + '% (Perfecto)';
+            } else if (total > 100) {
+                totalDiv.className = 'total warning';
+                totalDiv.textContent = '⚠ Total: ' + total + '% (Excede el 100%)';
+            } else {
+                totalDiv.className = 'total warning';
+                totalDiv.textContent = '⚠ Total: ' + total + '% (Falta ' + (100-total) + '%)';
+            }
+            
+            myChart.data.datasets[0].data = [leer, escuchar, escribir, hablar];
+            myChart.update();
+        }
+
+        function setPreset(type) {
+            let values;
+            switch(type) {
+                case 'Universidad':
+                    values = [10, 75, 5, 10];
+                    break;
+                case 'Hogar':
+                    values = [25, 10, 50, 15];
+                    break;
+                case 'Amistades':
+                    values = [10, 40, 10, 40];
+                    break;
+                case 'Proyectos':
+                    values = [15, 30, 50, 5];
+                    break;
+            }
+            
+            document.getElementById('leer').value = values[0];
+            document.getElementById('escuchar').value = values[1];
+            document.getElementById('escribir').value = values[2];
+            document.getElementById('hablar').value = values[3];
+            updateChart();
+        }
+
+        updateChart();
+    </script>
+</body>
+</html>
